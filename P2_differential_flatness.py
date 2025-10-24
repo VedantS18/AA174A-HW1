@@ -3,7 +3,7 @@ import typing as T
 
 import numpy as np
 from numpy import linalg
-from scipy.integrate import cumtrapz  # type: ignore
+from scipy.integrate import cumulative_trapezoid  # type: ignore
 import matplotlib.pyplot as plt  # type: ignore
 
 from utils import save_dict, maybe_makedirs
@@ -36,7 +36,23 @@ def compute_traj_coeffs(initial_state: State, final_state: State, tf: float) -> 
     Hint: Use the np.linalg.solve function.
     """
     ########## Code starts here ##########
+    A = np.array([
+    [1, 0, 0, 0],
+    [1, tf, tf**2, tf**3],
+    [0, 1, 0, 0],
+    [0, 1, 2*tf, 3*tf**2]
+    ])
+    xdot0 = initial_state.V * np.cos(initial_state.th)
+    ydot0 = initial_state.V * np.sin(initial_state.th)
+    xdotf = final_state.V * np.cos(final_state.th)
+    ydotf = final_state.V * np.sin(final_state.th)
 
+    bx = np.array([initial_state.x, final_state.x, xdot0, ydotf])
+    by = np.array([initial_state.y, final_state.y, ydot0, ydotf])
+
+    cx = np.linalg.solve(A, bx)
+    cy = np.linalg.solve(A, by)
+    coeffs = np.concatenate((cx, cy))
     ########## Code ends here ##########
     return coeffs
 
@@ -54,7 +70,21 @@ def compute_traj(coeffs: np.ndarray, tf: float, N: int) -> T.Tuple[np.ndarray, n
     t = np.linspace(0, tf, N) # generate evenly spaced points from 0 to tf
     traj = np.zeros((N, 7))
     ########## Code starts here ##########
-
+    x1, x2, x3, x4, y1, y2, y3, y4 = coeffs
+    x = x1 + x2*t + x3*t**2 + x4*t**3
+    y = y1 + y2*t + y3*t**2 + y4*t**3
+    xdot = x2 + 2*x3*t + 3*x4*t**2
+    ydot = y2 + 2*y3*t + 3*y4*t**2
+    xddot = 2*x3 + 6*x4*t
+    yddot = 2*y3 + 6*y4*t
+    th = np.arctan2(ydot, xdot)
+    traj[:,0] = x
+    traj[:, 1] = y
+    traj[:, 2] = th
+    traj[:, 3] = xdot
+    traj[:, 4] = ydot
+    traj[:, 5] = xddot
+    traj[:, 6] = yddot
     ########## Code ends here ##########
 
     return t, traj
@@ -68,7 +98,13 @@ def compute_controls(traj: np.ndarray) -> T.Tuple[np.ndarray, np.ndarray]:
         om (np.array shape [N]) om at each point of traj
     """
     ########## Code starts here ##########
-
+    xdot = traj[:, 3]
+    ydot = traj[:, 4]
+    xddot = traj[:, 5]
+    yddot = traj[:, 6]
+    th = traj[:, 2]
+    V = np.sqrt(xdot**2 + ydot**2)
+    om = (np.cos(th) * yddot-np.sin(th)*xddot) / V
     ########## Code ends here ##########
 
     return V, om

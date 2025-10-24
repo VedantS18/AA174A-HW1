@@ -1,0 +1,42 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+.env
+.env.*
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_convert
+
+# ROS/Colcon/Catkin
+log/
+install/
+build/
+.deps/
+
+# VSCode/IDE
+.vscode/
+.idea/
+
+# Plots/outputs
+plots/*.pdf
+plots/*.png
+
+# Autonomy repo build artifacts
+autonomy_repo/build/
+autonomy_repo/install/
+autonomy_repo/log/

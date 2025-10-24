@@ -62,7 +62,11 @@ class TrajectoryTracker:
         x_d, xd_d, xdd_d, y_d, yd_d, ydd_d = self.get_desired_state(t)
 
         ########## Code starts here ##########
-
+        u1 = xdd_d + self.kpx * (x_d - x) + self.kdx * (xd_d - (self.V_prev*np.cos(th)))
+        u2 = ydd_d + self.kpy * (y_d - y) + self.kdy * (yd_d - (self.V_prev*np.sin(th)))
+        Vdot = u1 * np.cos(th) + u2 * np.sin(th)
+        V = max(self.V_prev + Vdot * dt, V_PREV_THRES)
+        om = (1/V) * (-u1 * np.sin(th) + u2 * np.cos(th))
         ########## Code ends here ##########
 
         # apply control limits
